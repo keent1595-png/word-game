@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spell it To Win it! - Grade 7</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <!-- Bubble-style font from Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(120deg, #ffecb3, #e0f7fa, #f3e5f5);
+      font-family: 'Bubblegum Sans', 'Comic Sans MS', cursive, sans-serif;
+      min-height: 100vh;
+      color: #254e70;
+      overflow-x: hidden;
+    }
+    .centered {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #fff;
+      border-radius: 2em;
+      padding: 2.5em 2em 2em 2em;
+      box-shadow: 0 6px 32px #90caf9;
+      text-align: center;
+      min-width: 320px;
+      max-width: 98vw;
+    }
+    h1 {
+      font-size: 2.5em;
+      color: #1d46b3;
+      margin-bottom: 0.5em;
+      text-shadow: 2px 2px #fff9b1, 0 8px 16px #c5e1fccc;
+    }
+    h2 {
+      margin: 0.5em 0;
+      color: #0a3778;
+    }
+    button {
+      font-family: 'Bubblegum Sans', 'Comic Sans MS', cursive, sans-serif;
+      font-size: 1.1em;
+      padding: 0.7em 2em;
+      border-radius: 1em;
+      border: none;
+      background: #ffb74d;
+      color: #253f5d;
+      font-weight: bold;
+      margin: 0.5em;
+      box-shadow: 0 2px 8px #9cf6;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: background 0.2s;
+    }
+    button:active {
+      background: #ffecb3;
+    }
+    .timer {
+      background: #ffea84;
+      color: #222;
+      padding: 0.5em 1.2em;
+      border-radius: 2em;
+      font-weight: bold;
+      font-size: 1.3em;
+      display: inline-block;
+      margin: 0.6em 0;
+      min-width: 60px;
+      letter-spacing: 1px;
+    }
+    input[type="text"] {
+      font-family: 'Bubblegum Sans', 'Comic Sans MS', cursive, sans-serif;
+      font-size: 2em;
+      border-radius: 1em;
+      border: 2px solid #ffb74d;
+      padding: 0.3em 0.9em;
+      margin: 0.2em 0.5em 0.2em 0;
+      outline: none;
+      background: #fff;
+      color: #1a1a1a;
+      font-weight: bold;
+      box-shadow: 0 2px 10px #99f1;
+      letter-spacing: 2px;
+      width: 170px;
+      max-width: 80vw;
+      text-align: center;
+    }
+    .meaning {
+      margin-top: 1.2em;
+      background: #e3f2fd;
+      color: #274472;
+      border-radius: 1em;
+      padding: 1em;
+      font-weight: 500;
+      font-size: 1.15em;
+      min-height: 2.6em;
+    }
+    .category-circle {
+      display: inline-block;
+      font-size: 1.2em;
+    }
+    .confetti {
+      pointer-events: none;
+      z-index: 99;
+      position: fixed;
+      left: 0; top: 0; width: 100vw; height: 100vh;
+      overflow: hidden;
+    }
+    .bubble {
+      position: absolute;
+      font-size: 2em;
+      user-select: none;
+      animation: confetti-fall 1.3s cubic-bezier(.54,.15,.32,1.04) forwards;
+    }
+    @keyframes confetti-fall {
+      from { opacity: 1; transform: translateY(-120px) scale(1.3) rotate(0deg);}
+      to { opacity: 0; transform: translateY(100vh) scale(1) rotate(360deg);}
+    }
+    .music-btn {
+      position: absolute;
+      top: 1.2em;
+      right: 1.7em;
+      background: #e1bee7;
+      color: #253f5d;
+      border-radius: 50%;
+      width: 2.8em;
+      height: 2.8em;
+      border: none;
+      font-size: 1.4em;
+      box-shadow: 0 2px 8px #9cf6;
+    }
+    @media (max-width: 480px) {
+      .card { padding: 1em; min-width: 90vw;}
+      h1 { font-size: 1.7em;}
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgmusic" src="https://cdn.pixabay.com/audio/2022/10/16/audio_12d9c5286b.mp3" loop></audio>
+  <button class="music-btn" id="musicBtn" title="Toggle music">🎵</button>
+  <div id="root"></div>
+  <div class="confetti" id="confetti"></div>
+  <script>
+    // --- Words and Definitions ---
+    const WORDS = [
+      // Easy
+      {word: "anxious", meaning: "feeling worried or nervous", category: "easy"},
+      {word: "daughter", meaning: "a female child", category: "easy"},
+      {word: "delicious", meaning: "very tasty", category: "easy"},
+      {word: "bouquet", meaning: "a bunch of flowers", category: "easy"},
+      {word: "sympathy", meaning: "feeling of care or compassion for someone’s pain", category: "easy"},
+      {word: "obedient", meaning: "willing to follow rules or instructions", category: "easy"},
+      {word: "biscuits", meaning: "small baked bread or cookies", category: "easy"},
+      {word: "fattening", meaning: "likely to make someone gain weight", category: "easy"},
+      {word: "vitamins", meaning: "nutrients that help the body stay healthy", category: "easy"},
+      // Medium
+      {word: "psychology", meaning: "the study of the mind and behavior", category: "medium"},
+      {word: "rhythm", meaning: "a repeated pattern of sound or movement", category: "medium"},
+      {word: "fatigue", meaning: "extreme tiredness", category: "medium"},
+      {word: "genre", meaning: "a type or category of art, music, or literature", category: "medium"},
+      {word: "suspicious", meaning: "having doubt about someone’s actions", category: "medium"},
+      {word: "parachute", meaning: "a device that slows a person’s fall from the air", category: "medium"},
+      {word: "awkward", meaning: "clumsy or uncomfortable", category: "medium"},
+      {word: "malicious", meaning: "intending to harm someone", category: "medium"},
+      {word: "apostrophe", meaning: "a punctuation mark (’) showing possession or omission", category: "medium"},
+      {word: "bureau", meaning: "an office or agency; also a chest of drawers", category: "medium"},
+      // Hard
+      {word: "conscience", meaning: "the inner sense of right and wrong", category: "hard"},
+      {word: "chauffeur", meaning: "a person employed to drive a private car", category: "hard"},
+      {word: "prestigious", meaning: "having a high reputation or honor", category: "hard"},
+      {word: "acquaintance", meaning: "someone you know but not very closely", category: "hard"},
+      {word: "quantities", meaning: "amounts or numbers of something", category: "hard"},
+      {word: "antioxidants", meaning: "substances that protect the body from cell damage", category: "hard"},
+      {word: "cholesterol", meaning: "a type of fat in the blood that affects health", category: "hard"},
+      {word: "respiratory", meaning: "relating to breathing or the lungs", category: "hard"},
+      {word: "Theobroma", meaning: "scientific name meaning “food of the gods,” the cacao tree", category: "hard"},
+      {word: "serotonin", meaning: "a chemical in the brain that affects mood and well-being", category: "hard"}
+    ];
+
+    // --- State Variables ---
+    let page = "home";
+    let curIdx = 0;
+    let timer = null;
+    let timeLeft = 20;
+    let showingMeaning = false;
+    let expired = false;
+
+    // --- Helper Functions ---
+    function render() {
+      const root = document.getElementById("root");
+      root.innerHTML = "";
+      if (page === "home") renderHome(root);
+      else if (page === "directions") renderDirections(root);
+      else if (page === "play") renderPlay(root);
+    }
+
+    function renderHome(root) {
+      root.innerHTML = `
+      <div class="centered">
+        <div class="card">
+          <h1>Spell it To Win it!</h1>
+          <button onclick="startPlay()">Play</button>
+          <button onclick="page='directions';render()">Directions</button>
+          <button onclick="exitGame()">Exit</button>
+          <div style="margin-top:2em;color:#b388ff;font-size:2em;">🟢🟡🔴</div>
+        </div>
+      </div>
+      `;
+    }
+
+    function renderDirections(root) {
+      root.innerHTML = `
+      <div class="centered">
+        <div class="card">
+          <h2>How to Play</h2>
+          <p style="font-size:1.1em;">
+            1. Listen carefully as each word is read aloud.<br>
+            2. Type the correct spelling of the word in the box before time runs out.<br>
+            3. If your answer is correct, you’ll see a fun confetti celebration and learn the meaning of the word.<br>
+            4. Try to get as many correct spellings as you can!<br>
+            5. The more correct answers you have, the higher your chance of winning a prize or token.<br>
+            <br>
+            Good luck and have fun spelling your way to victory!
+          </p>
+          <button onclick="page='home';render()">Back</button>
+        </div>
+      </div>
+      `;
+    }
+
+    function startPlay() {
+      curIdx = 0;
+      page = "play";
+      showingMeaning = false;
+      expired = false;
+      render();
+      setTimeout(readWord, 600);
+      setTimeout(() => {
+        document.getElementById("spellingInput")?.focus();
+      }, 900);
+      startTimer();
+    }
+
+    function renderPlay(root) {
+      const w = WORDS[curIdx];
+      showingMeaning = showingMeaning || expired;
+      root.innerHTML = `
+      <div class="centered">
+        <div class="card" style="position:relative;min-width:340px;">
+          <div style="font-size:1.2em;font-weight:600;color:#2579e3;margin-bottom:0.5em;">
+            Word ${curIdx + 1} / ${WORDS.length}
+            <span class="category-circle" title="${capitalize(w.category)}">
+              ${w.category === "easy" ? "🟢" : w.category === "medium" ? "🟡" : "🔴"}
+            </span>
+          </div>
+          <button onclick="readWord()" style="background:#fff9c4;color:#2e3a59;margin:0.2em 0 1em 0;">🔊 Hear the Word</button>
+          <div class="timer" id="timer">⏰ ${timeLeft}s</div>
+          <form id="spellForm" autocomplete="off" onsubmit="event.preventDefault();checkAnswer();">
+            <input type="text" id="spellingInput" autocorrect="off" autocapitalize="off" spellcheck="false"
+              placeholder="Type here..." ${showingMeaning ? "disabled" : ""}
+              value="" maxlength="20" style="margin-top:1em;">
+            <button type="submit" ${showingMeaning ? "disabled" : ""}>Check</button>
+          </form>
+          ${showingMeaning ? `
+            <div class="meaning"><b>${w.word}</b>: ${w.meaning}</div>
+            <div style="margin-top:1.2em;">
+              ${curIdx < WORDS.length - 1 ?
+                `<button onclick="nextWord()">Next Word</button>` :
+                `<button onclick="page='home';render()">Back to Home</button>`
+              }
+            </div>
+          ` : ""}
+        </div>
+      </div>
+      `;
+      if (!showingMeaning) {
+        document.getElementById("spellingInput").focus();
+      }
+    }
+
+    function checkAnswer() {
+      if (showingMeaning) return;
+      const w = WORDS[curIdx];
+      const userVal = document.getElementById("spellingInput").value.trim();
+      if (userVal.toLowerCase() === w.word.toLowerCase()) {
+        showingMeaning = true;
+        stopTimer();
+        showConfetti();
+        render();
+      } else {
+        alert("Try again!");
+        document.getElementById("spellingInput").value = "";
+        document.getElementById("spellingInput").focus();
+      }
+    }
+
+    function nextWord() {
+      if (curIdx < WORDS.length - 1) {
+        curIdx++;
+        showingMeaning = false;
+        expired = false;
+        timeLeft = 20;
+        render();
+        setTimeout(readWord, 600);
+        setTimeout(() => {
+          document.getElementById("spellingInput")?.focus();
+        }, 900);
+        startTimer();
+      } else {
+        page = "home";
+        render();
+      }
+    }
+
+    function capitalize(txt) {
+      return txt[0].toUpperCase() + txt.slice(1);
+    }
+
+    // --- Timer ---
+    function startTimer() {
+      stopTimer();
+      timeLeft = 20;
+      expired = false;
+      timer = setInterval(() => {
+        timeLeft--;
+        const timerDiv = document.getElementById("timer");
+        if (timerDiv) timerDiv.textContent = `⏰ ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          stopTimer();
+          expired = true;
+          showingMeaning = true;
+          render();
+        }
+      }, 1000);
+    }
+    function stopTimer() {
+      if (timer) clearInterval(timer);
+      timer = null;
+    }
+
+    // --- Read word aloud ---
+    function readWord() {
+      const w = WORDS[curIdx];
+      if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(w.word);
+        utter.rate = 0.95;
+        utter.pitch = 1.1;
+        utter.lang = "en-US";
+        window.speechSynthesis.cancel();
+        setTimeout(() => { window.speechSynthesis.speak(utter); }, 100);
+      } else {
+        alert("Sorry, speech synthesis is not supported on this browser.");
+      }
+    }
+
+    // --- Confetti Animation ---
+    function showConfetti() {
+      const confettiDiv = document.getElementById("confetti");
+      confettiDiv.innerHTML = "";
+      for (let i = 0; i < 30; i++) {
+        const el = document.createElement("span");
+        el.className = "bubble";
+        el.textContent = "🎉";
+        el.style.left = Math.random() * 98 + "vw";
+        el.style.top = Math.random() * 2 + "vh";
+        el.style.animationDelay = (Math.random() * 0.5) + "s";
+        confettiDiv.appendChild(el);
+      }
+      setTimeout(() => { confettiDiv.innerHTML = ""; }, 1400);
+    }
+
+    // --- Music Controls ---
+    const bgAudio = document.getElementById("bgmusic");
+    const musicBtn = document.getElementById("musicBtn");
+    let musicPlaying = false;
+    function playMusic() {
+      bgAudio.volume = 0.15;
+      bgAudio.play().catch(()=>{});
+      musicPlaying = true;
+      musicBtn.textContent = "🔊";
+    }
+    function pauseMusic() {
+      bgAudio.pause();
+      musicPlaying = false;
+      musicBtn.textContent = "🎵";
+    }
+    musicBtn.onclick = function() {
+      if (musicPlaying) pauseMusic();
+      else playMusic();
+    };
+    document.body.onclick = function(e) {
+      // auto start music on first interaction if not started yet
+      if (!musicPlaying && e.target.tagName !== "A" && e.target.id !== "musicBtn") {
+        playMusic();
+      }
+    };
+
+    // --- Exit Button ---
+    function exitGame() {
+      if (confirm("Are you sure you want to exit the game?")) {
+        window.close?.();
+        // If window.close doesn't work (most browsers), just go home
+        page = "home";
+        render();
+      }
+    }
+
+    // --- Expose some functions for inline event handlers ---
+    window.startPlay = startPlay;
+    window.readWord = readWord;
+    window.checkAnswer = checkAnswer;
+    window.nextWord = nextWord;
+    window.exitGame = exitGame;
+
+    // --- Start ---
+    render();
+  </script>
+</body>
+</html>
